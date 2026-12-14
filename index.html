@@ -111,7 +111,7 @@ footer{background:var(--nv);color:#fff;padding:30px 0 110px;font-size:14.5px}foo
 {
 // ===== PREENCHER ANTES DE PUBLICAR =====
 const GRUPO = 'https://chat.whatsapp.com/DJQ1IFRP879C04cyqO1cQs';   // link de convite do Ofertinha #1
-const PIXEL = '';   // numero do Pixel da Meta do OfertaClick
+const PIXEL = '2408316736673832';   // numero do Pixel da Meta do OfertaClick
 // =======================================
 const $ = i => document.getElementById(i);
 $('av').src = document.querySelector('.logo').src;
@@ -131,7 +131,7 @@ const le = () => { try { return localStorage.getItem('medir') } catch { return n
 const ligar = () => {
   if (medir) return; medir = true;
   !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
-  fbq('init', PIXEL); fbq('track', 'PageView');
+  fbq('set', 'autoConfig', false, PIXEL); fbq('init', PIXEL); fbq('track', 'PageView');
 };
 if (PIXEL) {
   if (le() === 'sim') ligar(); else if (le() !== 'nao') $('aviso').hidden = false;
@@ -159,7 +159,7 @@ for (const b of [$('b1'), $('b2')]) {
   if (GRUPO) b.href = GRUPO;
   b.onclick = e => {
     if (!GRUPO) { e.preventDefault(); $('teste').hidden = false; setTimeout(() => $('teste').hidden = true, 3500); return }
-    if (medir && !foi) { foi = true; e.preventDefault(); fbq('track', 'Lead', { content_name: 'Ofertinha 1' }); setTimeout(abrir, 350); return }
+    if (medir && !foi) { foi = true; e.preventDefault(); fbq('track', 'Lead', { content_name: 'Ofertinha 1' }); if (CELULAR) abrir(); else setTimeout(abrir, 350); return }
     if (CELULAR) { e.preventDefault(); abrir() }
   };
 }
