@@ -22,6 +22,7 @@ header p{margin:0 auto 16px;max-width:30em;font-size:18px}
 .bt:focus-visible,button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--nv);outline-offset:3px}
 .bt svg{flex:none}
 .mini{font-weight:600;font-size:16px;margin:14px auto 22px!important}
+.plano{background:#fff;border-radius:12px;max-width:400px!important;margin:16px auto 0!important;padding:14px 16px;font-weight:600;font-size:17px!important}.plano a{display:block;color:#0c5528;padding:8px 0 4px;font-weight:800}
 .cel{width:min(372px,100%);margin:0 auto;background:#0b0b0b;border:9px solid var(--nv);border-bottom:0;border-radius:36px 36px 0 0;overflow:hidden;text-align:left;color:#fff}
 .top{background:#1b1c1c;font-weight:600;font-size:17px;padding:11px 14px;display:flex;gap:11px;align-items:center}
 .top i{width:38px;height:38px;border-radius:50%;background:#fcc0fe;display:grid;place-items:center;overflow:hidden;flex:none}
@@ -57,6 +58,7 @@ footer{background:var(--nv);color:#fff;padding:30px 0 110px;font-size:14.5px}foo
 <h1>Promoções de beleza, perfume e moda no seu WhatsApp</h1>
 <p>A gente procura o desconto, testa o cupom e manda no grupo. Você só escolhe.</p>
 <a class="bt" id="b1" href="#"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-8l-5 4v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" fill="#fff"/><path d="M7 9h10M7 12.500h6" stroke="#14833f" stroke-width="1.800" stroke-linecap="round"/></svg>Entrar no grupo grátis</a>
+<p class="plano" id="plano" role="status" hidden>O WhatsApp não abriu? <a id="b3" href="#">Toque aqui para entrar</a></p>
 <p class="mini">Sem cadastro. Saia quando quiser.</p>
 <div class="cel" role="group" aria-label="Prints reais do grupo">
 <div class="top"><i><img id="av" alt=""></i>ofertinhaclick #1</div>
@@ -136,12 +138,29 @@ if (PIXEL) {
   $('sim').onclick = () => { guarda('sim'); $('aviso').hidden = true; ligar() };
   $('nao').onclick = () => { guarda('nao'); $('aviso').hidden = true };
 }
+// No celular, abre o WhatsApp direto (sem a pagina do convite no meio). Se nao abrir, vai para o convite normal.
+const CELULAR = /iphone|ipad|ipod|android/i.test(navigator.userAgent);
+const CODIGO = GRUPO.split('/').pop().split('?')[0];
+let espera = 0;
+const sossega = () => clearTimeout(espera);
+addEventListener('pagehide', sossega);
+addEventListener('blur', sossega);
+document.addEventListener('visibilitychange', () => { if (document.hidden) sossega() });
+const abrir = () => {
+  if (!CELULAR) { location.href = GRUPO; return }
+  sossega();
+  $('b3').href = GRUPO;
+  setTimeout(() => { $('plano').hidden = false; $('plano').scrollIntoView({ block: 'center' }) }, 1200);
+  espera = setTimeout(() => { if (!document.hidden) location.href = GRUPO }, 3500);
+  location.href = 'whatsapp://chat/?code=' + CODIGO;
+};
 let foi = false;
 for (const b of [$('b1'), $('b2')]) {
   if (GRUPO) b.href = GRUPO;
   b.onclick = e => {
     if (!GRUPO) { e.preventDefault(); $('teste').hidden = false; setTimeout(() => $('teste').hidden = true, 3500); return }
-    if (medir && !foi) { foi = true; e.preventDefault(); fbq('track', 'Lead', { content_name: 'Ofertinha 1' }); setTimeout(() => location.href = GRUPO, 350) }
+    if (medir && !foi) { foi = true; e.preventDefault(); fbq('track', 'Lead', { content_name: 'Ofertinha 1' }); setTimeout(abrir, 350); return }
+    if (CELULAR) { e.preventDefault(); abrir() }
   };
 }
 const olho = new IntersectionObserver(x => $('fixo').hidden = x[0].isIntersecting || x[0].boundingClientRect.top > 0);
