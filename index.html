@@ -104,7 +104,7 @@ footer{background:var(--nv);color:#fff;padding:30px 0 110px;font-size:14.5px}foo
 </div></footer>
 
 <div class="fixo" id="fixo" hidden><a class="bt" id="b2" href="#">Entrar no grupo grátis</a></div>
-<div class="aviso" id="aviso" role="dialog" aria-label="Aviso de medição" hidden><p>Podemos usar o Pixel da Meta para saber se este anúncio funciona? <a href="privacidade.html">Saiba mais</a></p><div><button id="nao" type="button">Não</button><button id="sim" type="button">Sim, pode</button></div></div>
+<div class="aviso" id="aviso" role="dialog" aria-label="Aviso de medição" hidden><p>Usamos o Pixel da Meta para medir este anúncio. <a href="privacidade.html">Saiba mais</a></p><div><button id="nao" type="button">Não quero</button><button id="sim" type="button">Ok</button></div></div>
 <div class="teste" id="teste" role="status" hidden>Prévia: o link do grupo ainda não foi ligado.</div>
 
 <script>
@@ -134,9 +134,11 @@ const ligar = () => {
   fbq('set', 'autoConfig', false, PIXEL); fbq('init', PIXEL); fbq('track', 'PageView');
 };
 if (PIXEL) {
-  if (le() === 'sim') ligar(); else if (le() !== 'nao') $('aviso').hidden = false;
-  $('sim').onclick = () => { guarda('sim'); $('aviso').hidden = true; ligar() };
-  $('nao').onclick = () => { guarda('nao'); $('aviso').hidden = true };
+  // Pixel liga ao abrir; quem toca em "Não quero" fica fora (vale nas próximas visitas)
+  if (le() !== 'nao') ligar();
+  if (!le()) $('aviso').hidden = false;
+  $('sim').onclick = () => { guarda('sim'); $('aviso').hidden = true };
+  $('nao').onclick = () => { guarda('nao'); $('aviso').hidden = true; medir = false; try { fbq('consent', 'revoke') } catch {} };
 }
 // No celular, abre o WhatsApp direto (sem a pagina do convite no meio). Se nao abrir, vai para o convite normal.
 const CELULAR = /iphone|ipad|ipod|android/i.test(navigator.userAgent);
