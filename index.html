@@ -134,9 +134,8 @@ const ligar = () => {
   fbq('set', 'autoConfig', false, PIXEL); fbq('init', PIXEL); fbq('track', 'PageView');
 };
 if (PIXEL) {
-  // Pixel liga ao abrir; quem toca em "Não quero" fica fora (vale nas próximas visitas)
+  // Pixel liga ao abrir (sem aviso, decisão do dono em 14/12/2026); quem pediu para não ser medido na política fica fora
   if (le() !== 'nao') ligar();
-  if (!le()) $('aviso').hidden = false;
   $('sim').onclick = () => { guarda('sim'); $('aviso').hidden = true };
   $('nao').onclick = () => { guarda('nao'); $('aviso').hidden = true; medir = false; try { fbq('consent', 'revoke') } catch {} };
 }
